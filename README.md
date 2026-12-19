@@ -146,3 +146,17 @@ The production site is indexable: `public/robots.txt` (Allow + Sitemap line) and
 ## License
 
 MIT © Christopher Hacia <https://chrishacia.com>
+
+## Umami scan funnel
+
+The production client can opt in at build time with
+`VITE_ANALYTICS_ENABLED=true` after the public notice and rollout are approved.
+Only the TextGuard demo hostname uses the Apps property
+`31085ccd-d1c0-4cf6-86b1-120430377cf3`. Do Not Track, Global Privacy Control
+and the stored Umami disable preference suppress the tracker.
+
+The success funnel is the Home pageview followed by `scan_started` and
+`scan_completed`. `scan_failed` counts an unsuccessful scoring request.
+Home and About pageviews support journeys. Each event contains a fixed page
+and name. The scoring text, classifications, platform choices, history
+identifiers and error responses are outside the analytics interface.
