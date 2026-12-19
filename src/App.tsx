@@ -1,10 +1,14 @@
-import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import NavBar from './components/NavBar';
 import Home from './pages/Home';
 import About from './pages/About';
+import { recordPage } from './analytics';
 
 const App: React.FC = () => {
+  const { pathname } = useLocation();
+  useEffect(() => recordPage(pathname), [pathname]);
+
   return (
     <>
       <NavBar />
