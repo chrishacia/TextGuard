@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import SocialPostForm, { type SocialPostData, type SocialPostFormHandle } from '../components/SocialPostForm';
 import { fetchSpamScore } from '../api/spam';
+import { recordScan } from '../analytics';
 import Banner from '../components/Banner';
 import HistoryList from '../components/HistoryList';
 import { useHistory } from '../hooks/useHistory';
@@ -15,7 +16,10 @@ const Home: React.FC = () => {
         const id = uuid();
         const timestamp = Date.now();
 
+        recordScan('scan_started');
         const res = await fetchSpamScore({ text: data.text, platforms: data.platforms });
+
+        recordScan(res.ok ? 'scan_completed' : 'scan_failed');
 
         if (res.ok) {
             const result = res.data;
