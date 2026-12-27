@@ -13,7 +13,7 @@ module.exports = {
         SERVER_PROTOCOL: "http",
         SERVER_DOMAIN: "textguard.chrishacia.com",
         SERVER_PORT: "4052",
-        DEBUG_SPAM: "1",
+        DEBUG_SPAM: "0",
         SPAM_HEURISTIC_WEIGHT: "0.3",
         SPAM_THRESHOLD: "0.5",
       },
