@@ -149,14 +149,18 @@ MIT © Christopher Hacia <https://chrishacia.com>
 
 ## Umami scan funnel
 
-The production client can opt in at build time with
-`VITE_ANALYTICS_ENABLED=true` after the public notice and rollout are approved.
+Tracking is on in production builds. Set `VITE_ANALYTICS_ENABLED=false` at build
+time to turn it off. The words on `/privacy` are approved text: do not edit them
+without Chris's yes.
 Only the TextGuard demo hostname uses the Apps property
 `31085ccd-d1c0-4cf6-86b1-120430377cf3`. Do Not Track, Global Privacy Control
 and the stored Umami disable preference suppress the tracker.
 
 The success funnel is the Home pageview followed by `scan_started` and
 `scan_completed`. `scan_failed` counts an unsuccessful scoring request.
-Home and About pageviews support journeys. Each event contains a fixed page
-and name. The scoring text, classifications, platform choices, history
-identifiers and error responses are outside the analytics interface.
+Home, About and Privacy pageviews support journeys. Each scan event contains a
+fixed page and name. `public/studio-track.js` (the shared studio script, copied
+unchanged from chrishacia/studio-deploy) adds `session_exit`, `scroll_depth`,
+`outbound_link`, `form_start`, `client_error` and `not_found`. The scoring text,
+classifications, platform choices, history identifiers and error responses are
+outside the analytics interface.

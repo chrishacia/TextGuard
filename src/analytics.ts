@@ -2,7 +2,13 @@ const siteHost = 'textguard.chrishacia.com';
 const collector = 'https://stats.hacia.net/script.js';
 const websiteId = '31085ccd-d1c0-4cf6-86b1-120430377cf3';
 
-type Page = '/' | '/about';
+type Page = '/' | '/about' | '/privacy' | '/404';
+const titles: Record<Page, string> = {
+    '/': 'TextGuard',
+    '/about': 'About TextGuard',
+    '/privacy': 'Privacy',
+    '/404': 'Not found',
+};
 type ScanEvent = 'scan_started' | 'scan_completed' | 'scan_failed';
 type Entry = { path: Page; event?: ScanEvent };
 type Umami = {
@@ -14,7 +20,7 @@ let status: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
 const pending: Entry[] = [];
 
 function allowed() {
-    if (!import.meta.env.PROD || import.meta.env.VITE_ANALYTICS_ENABLED !== 'true' ||
+    if (!import.meta.env.PROD || import.meta.env.VITE_ANALYTICS_ENABLED === 'false' ||
         location.hostname !== siteHost) return false;
     const browser = navigator as Navigator & { globalPrivacyControl?: boolean };
     if (browser.globalPrivacyControl || ['1', 'yes'].includes(browser.doNotTrack ?? '')) return false;
@@ -32,7 +38,7 @@ function send(entry: Entry) {
         void Promise.resolve(client.umami?.track(base => ({
             ...base,
             url: 'https://' + siteHost + entry.path,
-            title: entry.path === '/' ? 'TextGuard' : 'About TextGuard',
+            title: titles[entry.path],
             referrer: '',
             ...(entry.event ? { name: entry.event } : {}),
         }))).catch(() => {});
@@ -57,8 +63,12 @@ function record(entry: Entry) {
     script.dataset.websiteId = websiteId;
     script.dataset.domains = siteHost;
     script.dataset.tag = 'main';
-    script.dataset.autoTrack = 'false';
+    // recordPage sends the page views. The tag still measures page speed, which autoTrack = 'false' would stop.
+    script.dataset.autoPageview = 'false';
     script.dataset.doNotTrack = 'true';
+    script.dataset.performance = 'true';
+    // public/studio-track.js: drops everything under Global Privacy Control and cleans addresses.
+    script.dataset.beforeSend = 'studioTrackFilter';
     script.onload = () => {
         status = 'ready';
         pending.splice(0).forEach(send);
@@ -71,10 +81,16 @@ function record(entry: Entry) {
 }
 
 export function recordPage(pathname: string) {
-    const page = pathname === '/' || pathname === '/about' ? pathname : undefined;
+    const page: Page = pathname === '/' || pathname === '/about' || pathname === '/privacy' ? pathname : '/404';
+    // studio-track.js reads this mark, so its own events never carry an unknown address.
+    if (page === '/404') document.documentElement.dataset.trackPage = 'not_found';
+    else delete document.documentElement.dataset.trackPage;
     if (page === current) return;
     current = page;
-    if (page) record({ path: page });
+    record({ path: page });
+    if (page === '/404' && allowed()) {
+        (window as Window & { studioTrack?: (name: string) => void }).studioTrack?.('not_found');
+    }
 }
 
 export function recordScan(event: ScanEvent) {

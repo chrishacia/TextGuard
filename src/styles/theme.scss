@@ -65,3 +65,8 @@ a:hover,
   display: flex;
   align-items: center;
 }
+
+.footer-link {
+  min-height: 44px;
+  color: bootstrap.$dark;
+}

@@ -47,7 +47,7 @@ const SocialPostForm = forwardRef<SocialPostFormHandle, Props>(
         };
 
         return (
-            <form onSubmit={handleSubmit} className="mb-4">
+            <form onSubmit={handleSubmit} className="mb-4" data-track-form="scan">
 
                 <div className="d-flex justify-content-end gap-2 mb-2">
                     {([
